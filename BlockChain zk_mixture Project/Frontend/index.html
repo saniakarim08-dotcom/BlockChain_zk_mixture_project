@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ZK Mixer Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">🎛️ ZK Mixer</div>
+        <div class="nav-links">
+            <button onclick="switchTab('home-tab')">Home</button>
+            <button onclick="switchTab('deposit-tab')">Deposit</button>
+            <button onclick="switchTab('merkle-tab')">Merkle</button>
+            <button onclick="switchTab('withdraw-tab')">Withdraw</button>
+            <button onclick="switchTab('zkp-tab')">ZKP Demo</button>
+        </div>
+    </nav>
+
+    <main class="content">
+        <section id="home-tab" class="tab-content active">
+            <div class="split-container">
+                <div class="left-hero">
+                    <h1>Anonymous transfers with <span class="highlight">Zero-Knowledge Proofs</span></h1>
+                    <p>A fully client-side simulator of how Tornado Cash breaks the on-chain link between a depositor and a withdrawer using SHA-256 commitments, Merkle Trees, Nullifiers, and a zero-knowledge simulation proof.</p>
+                    <div class="btn-stack">
+                        <button onclick="switchTab('deposit-tab')">Make a Deposit</button>
+                        <button onclick="switchTab('merkle-tab')" class="btn-secondary">Explore Merkle Tree</button>
+                        <button onclick="switchTab('withdraw-tab')" class="btn-secondary">Withdraw with ZK Proof</button>
+                    </div>
+                </div>
+                <div class="right-hero-card">
+                    <h3>How it works</h3>
+                    <ol>
+                        <li><strong>Pick a secret</strong> – Generate a random secret & nullifier.</li>
+                        <li><strong>Deposit commitment</strong> – Hash combined fields and submit to the Merkle Tree.</li>
+                        <li><strong>Prove membership</strong> – Provide a zero-knowledge assertion proof path.</li>
+                        <li><strong>Spend anonymous coins</strong> – Withdraw safely to a clean destination wallet.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <section id="deposit-tab" class="tab-content">
+            <div class="split-container">
+                <div class="form-panel">
+                    <h2>1. Deposit — create a commitment</h2>
+                    <input type="text" id="dep-secret" placeholder="any random string or number">
+                    <input type="text" id="dep-nullifier" placeholder="another random string">
+                    <div class="btn-group">
+                        <button onclick="executeDeposit()">Deposit Simulation</button>
+                        <button onclick="seedFakeDeposits()" class="btn-secondary">Seed 9 Fake Deposits</button>
+                    </div>
+                    <div id="deposit-output" class="console"></div>
+                </div>
+                <div class="info-panel">
+                    <h3>Mixing Pool — Anonymity Set</h3>
+                    <div id="pool-list" class="pool-box">No active pool leaves found. Please seed deposits.</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="merkle-tab" class="tab-content">
+            <h2>2. Merkle Tree Explorer</h2>
+            <div class="tree-controls">
+                <select id="leaf-select"><option value="0">Leaf 0</option></select>
+                <button onclick="generateMerkleTreeVisual()">Generate Merkle Proof</button>
+            </div>
+            <div id="tree-canvas"></div>
+            <div id="merkle-output" class="console"></div>
+        </section>
+
+        <section id="withdraw-tab" class="tab-content">
+            <div class="split-container">
+                <div class="form-panel">
+                    <h2>3. Withdraw — generate a ZK Proof</h2>
+                    <input type="text" id="wit-secret" placeholder="your secret">
+                    <input type="text" id="wit-nullifier" placeholder="your nullifier">
+                    <input type="text" id="wit-recipient" placeholder="Recipient address (any string)">
+                    <button onclick="executeWithdrawal()">Verify & Withdraw</button>
+                    <div id="withdrawal-output" class="console"></div>
+                </div>
+                <div class="info-panel">
+                    <h3>Proof Artifact</h3>
+                    <div id="proof-artifact" class="json-box">{}</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="zkp-tab" class="tab-content">
+            <h2>4. The "Color-Blind Friend" ZKP</h2>
+            <div class="split-container">
+                <div class="form-panel">
+                    <input type="text" id="zkp-pin" placeholder="e.g. 4132" value="1234">
+                    <input type="number" id="zkp-rounds" placeholder="Number of rounds" value="100">
+                    <div class="btn-group">
+                        <button onclick="runZKP(false)">Run Honest Prover</button>
+                        <button onclick="runZKP(true)" class="btn-cheat">Run Cheating Prover</button>
+                    </div>
+                    <div class="metric-container">
+                        <span id="rate-label">Success Rate: 0%</span>
+                    </div>
+                </div>
+                <div class="info-panel">
+                    <h3>Round-by-round log</h3>
+                    <div id="zkp-output" class="console dynamic-scroll"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
